@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List App</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f1c2c">
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1f1c2c, #928dab);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.app {
+  width: 400px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  color: white;
+}
+
+h2 {
+  text-align: center;
+}
+
+input, select {
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  margin: 5px 0;
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-left: 5px;
+  background: #ff7eb3;
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+}
+
+li {
+  background: rgba(255,255,255,0.2);
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dark-toggle {
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="top-bar">
+    <h2>Premium To-Do</h2>
+    <span class="dark-toggle" onclick="toggleDark()">🌙</span>
+  </div>
+
+  <input type="text" id="taskInput" placeholder="Add new task">
+  <input type="date" id="dueDate">
+  <button onclick="addTask()">Add</button>
+
+  <input type="text" id="search" placeholder="Search..." onkeyup="renderTasks()">
+
+  <select id="filter" onchange="renderTasks()">
+    <option value="all">All</option>
+    <option value="completed">Completed</option>
+    <option value="pending">Pending</option>
+  </select>
+
+  <p id="counter"></p>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+  const text = document.getElementById("taskInput").value;
+  const date = document.getElementById("dueDate").value;
+  if (text.trim() === "") return;
+
+  tasks.push({ text, date, completed: false });
+  document.getElementById("taskInput").value = "";
+  document.getElementById("dueDate").value = "";
+  saveTasks();
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  const filter = document.getElementById("filter").value;
+  const search = document.getElementById("search").value.toLowerCase();
+  list.innerHTML = "";
+
+  let count = 0;
+
+  tasks.forEach((task, index) => {
+    if (
+      (filter === "completed" && !task.completed) ||
+      (filter === "pending" && task.completed) ||
+      (!task.text.toLowerCase().includes(search))
+    ) return;
+
+    count++;
+
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <span onclick="toggleComplete(${index})">
+        ${task.text} <small>${task.date || ""}</small>
+      </span>
+      <div>
+        <button onclick="editTask(${index})">✏</button>
+        <button onclick="deleteTask(${index})">🗑</button>
+      </div>
+    `;
+
+    if (task.completed) li.classList.add("completed");
+
+    list.appendChild(li);
+  });
+
+  document.getElementById("counter").innerText = 
+    "Tasks: " + count;
+}
+
+function toggleComplete(index) {
+  tasks[index].completed = !tasks[index].completed;
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  saveTasks();
+  renderTasks();
+}
+
+function editTask(index) {
+  const newText = prompt("Edit task:", tasks[index].text);
+  if (newText) {
+    tasks[index].text = newText;
+    saveTasks();
+    renderTasks();
+  }
+}
+
+function toggleDark() {
+  document.body.style.background =
+    document.body.style.background.includes("1f1c2c")
+      ? "linear-gradient(135deg, #ffffff, #dfe9f3)"
+      : "linear-gradient(135deg, #1f1c2c, #928dab)";
+}
+
+renderTasks();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+</body>
+</html>

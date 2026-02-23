@@ -1,0 +1,15 @@
+{
+  "name": "To-Do App",
+  "short_name": "ToDoApp",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1f1c2c",
+  "theme_color": "#1f1c2c",
+  "icons": [
+    {
+      "src": "pencil.png",
+      "sizes": "574x574",
+      "type": "image/png"
+    }
+  ]
+}
